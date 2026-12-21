@@ -1,9 +1,9 @@
-<!doctype html>
-<html lang="en">
+﻿<!doctype html>
+<html lang="th">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>JFET Circuit Virtual Lab - Lab 05</title>
+  <title>FET Bias & Q-Point Analyzer - Lab 06</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -20,16 +20,16 @@
           </svg>
         </div>
         <div>
-          <h1 class="title">JFET Circuit Virtual Lab - Lab 05</h1>
-          <p class="subtitle">ENG29 2121 &nbsp;–&nbsp; N-Channel Shockley Model – Self-Bias Network – Saturation Region Verification</p>
+          <h1 class="title">FET Bias &amp; Q-Point Analyzer - Lab 06</h1>
+          <p class="subtitle">ENG29 2121 · N-channel JFET / d-MOSFET / e-MOSFET · Fixed / Self / Voltage-Divider / Drain-Feedback (EE01–EE09)</p>
         </div>
       </div>
       <div class="top-actions">
-        <button class="btn btn-primary" id="btnRun">Run Simulation</button>
+        <button class="btn btn-primary" id="btnRun">Run / Calculate</button>
         <button class="btn btn-secondary" id="btnValidate">Validate</button>
         <button class="btn btn-ghost" id="btnReset">Reset</button>
-        <button class="btn btn-ghost" id="btnExport">Export</button>
-        <button class="btn btn-ghost" id="btnExportCsv" title="Export Q-point and validation as CSV">CSV</button>
+        <button class="btn btn-ghost" id="btnExport">Export JSON</button>
+        <button class="btn btn-ghost" id="btnExportCsv" title="Export Q-point and inputs as CSV">CSV</button>
       </div>
     </header>
 
@@ -39,65 +39,87 @@
         <div class="card">
           <div class="card-header">
             <div>
-              <h2 class="card-title">Parameter Controls</h2>
-              <p class="card-sub">Adjust N-channel JFET self-bias circuit values (lab units)</p>
+              <h2 class="card-title">1) เลือกอุปกรณ์ / วงจรไบอัส และพารามิเตอร์</h2>
+              <p class="card-sub">ปรับค่าแล้วกดคำนวณ (หรือปรับแล้วรออัปเดตอัตโนมัติ) — ผลลัพธ์คำนวณจาก Input ปัจจุบันเสมอ</p>
             </div>
-            <span class="pill pill-blue">N-Channel</span>
+            <span class="pill pill-blue" id="casePill">EE02</span>
           </div>
           <div class="card-body">
-            <div class="controls">
+            <div class="case-row">
               <div class="control">
-                <div class="control-row">
-                  <label for="vdd">V<sub>DD</sub> <span class="muted">(Supply Voltage)</span></label>
-                  <div class="value-box"><input id="vdd" type="number" step="0.1" min="0.1" max="30" value="12"><span class="unit">V</span></div>
-                </div>
-                <input id="vdd_slider" class="slider" type="range" min="0.1" max="30" step="0.1" value="12">
-              </div>
-
-              <div class="control">
-                <div class="control-row">
-                  <label for="rd">R<sub>D</sub> <span class="muted">(Drain Resistor)</span></label>
-                  <div class="value-box"><input id="rd" type="number" step="0.1" min="0.1" max="20" value="1"><span class="unit">kΩ</span></div>
-                </div>
-                <input id="rd_slider" class="slider" type="range" min="0.1" max="20" step="0.1" value="1">
-              </div>
-
-              <div class="control">
-                <div class="control-row">
-                  <label for="rs">R<sub>S</sub> <span class="muted">(Source Resistor)</span></label>
-                  <div class="value-box"><input id="rs" type="number" step="0.1" min="0.1" max="20" value="1"><span class="unit">kΩ</span></div>
-                </div>
-                <input id="rs_slider" class="slider" type="range" min="0.1" max="20" step="0.1" value="1">
-              </div>
-
-              <div class="control">
-                <div class="control-row">
-                  <label for="idss">I<sub>DSS</sub> <span class="muted">(Saturation Current)</span></label>
-                  <div class="value-box"><input id="idss" type="number" step="0.1" min="0.1" max="30" value="10"><span class="unit">mA</span></div>
-                </div>
-                <input id="idss_slider" class="slider" type="range" min="0.1" max="30" step="0.1" value="10">
-              </div>
-
-              <div class="control">
-                <div class="control-row">
-                  <label for="vp">V<sub>P</sub> <span class="muted">(Pinch-off / V<sub>GS(off)</sub>)</span></label>
-                  <div class="value-box"><input id="vp" type="number" step="0.1" min="-10" max="-0.1" value="-4"><span class="unit">V</span></div>
-                </div>
-                <input id="vp_slider" class="slider" type="range" min="-10" max="-0.1" step="0.1" value="-4">
-                <p class="hint">N-channel JFET: V<sub>P</sub> is negative. Shockley model is used for V<sub>P</sub> ≤ V<sub>GS</sub> ≤ 0.</p>
+                <label for="caseSelect"><strong>กรณีศึกษา (EE01–EE09)</strong></label>
+                <select id="caseSelect" class="select">
+                  <option value="EE01">EE01 — JFET Fixed Bias</option>
+                  <option value="EE02" selected>EE02 — JFET Self-Bias</option>
+                  <option value="EE03">EE03 — JFET Voltage-Divider Bias</option>
+                  <option value="EE04">EE04 — d-MOSFET Fixed Bias</option>
+                  <option value="EE05">EE05 — d-MOSFET Self-Bias</option>
+                  <option value="EE06">EE06 — d-MOSFET Voltage-Divider Bias</option>
+                  <option value="EE07">EE07 — e-MOSFET Fixed Bias</option>
+                  <option value="EE08">EE08 — e-MOSFET Voltage-Divider Bias</option>
+                  <option value="EE09">EE09 — e-MOSFET Drain-to-Gate Feedback</option>
+                </select>
+                <p class="hint" id="caseHint">—</p>
               </div>
             </div>
 
-            <div class="preset-row" aria-label="Example operating regions">
-              <button class="preset-btn" id="btnPresetSaturation" type="button">Preset 1: Saturation Region</button>
-              <button class="preset-btn" id="btnPresetTriode" type="button">Preset 2: Triode Region</button>
+            <div class="controls controls-grid">
+              <div class="control" data-field="vdd_v">
+                <div class="control-row"><label for="vdd">V<sub>DD</sub> <span class="muted">(Supply)</span></label>
+                  <div class="value-box"><input id="vdd" type="number" step="0.1" value="15"><span class="unit">V</span></div></div>
+              </div>
+              <div class="control" data-field="vgg_v">
+                <div class="control-row"><label for="vgg">V<sub>GG</sub> / V<sub>G</sub> bias <span class="muted">(Gate supply)</span></label>
+                  <div class="value-box"><input id="vgg" type="number" step="0.1" value="0"><span class="unit">V</span></div></div>
+              </div>
+              <div class="control" data-field="rd_kohm">
+                <div class="control-row"><label for="rd">R<sub>D</sub></label>
+                  <div class="value-box"><input id="rd" type="number" step="0.1" min="0" value="2"><span class="unit">kΩ</span></div></div>
+              </div>
+              <div class="control" data-field="rs_kohm">
+                <div class="control-row"><label for="rs">R<sub>S</sub></label>
+                  <div class="value-box"><input id="rs" type="number" step="0.1" min="0" value="1"><span class="unit">kΩ</span></div></div>
+              </div>
+              <div class="control" data-field="r1_kohm">
+                <div class="control-row"><label for="r1">R<sub>1</sub> <span class="muted">(upper divider)</span></label>
+                  <div class="value-box"><input id="r1" type="number" step="1" min="0.1" value="400"><span class="unit">kΩ</span></div></div>
+              </div>
+              <div class="control" data-field="r2_kohm">
+                <div class="control-row"><label for="r2">R<sub>2</sub> <span class="muted">(lower divider)</span></label>
+                  <div class="value-box"><input id="r2" type="number" step="1" min="0.1" value="100"><span class="unit">kΩ</span></div></div>
+              </div>
+              <div class="control" data-field="rg_kohm">
+                <div class="control-row"><label for="rg">R<sub>G</sub> <span class="muted">(DC: I<sub>G</sub>≈0)</span></label>
+                  <div class="value-box"><input id="rg" type="number" step="10" min="0" value="1000"><span class="unit">kΩ</span></div></div>
+              </div>
+              <div class="control" data-field="idss_ma">
+                <div class="control-row"><label for="idss">I<sub>DSS</sub></label>
+                  <div class="value-box"><input id="idss" type="number" step="0.1" min="0.1" value="8"><span class="unit">mA</span></div></div>
+              </div>
+              <div class="control" data-field="vp_v">
+                <div class="control-row"><label for="vp">V<sub>P</sub> = V<sub>GS(off)</sub></label>
+                  <div class="value-box"><input id="vp" type="number" step="0.1" max="-0.1" value="-4"><span class="unit">V</span></div></div>
+              </div>
+              <div class="control" data-field="vt_v">
+                <div class="control-row"><label for="vt">V<sub>T</sub> <span class="muted">(threshold)</span></label>
+                  <div class="value-box"><input id="vt" type="number" step="0.1" min="0.1" value="2"><span class="unit">V</span></div></div>
+              </div>
+              <div class="control" data-field="k_mav2">
+                <div class="control-row"><label for="kval">K</label>
+                  <div class="value-box"><input id="kval" type="number" step="0.1" min="0.01" value="1"><span class="unit">mA/V²</span></div></div>
+              </div>
+            </div>
+
+            <div class="preset-row" aria-label="Reference cases">
+              <button class="preset-btn" id="btnPresetRef" type="button">โหลดค่าตัวอย่างตามสเปก (เคสปัจจุบัน)</button>
+              <button class="preset-btn" id="btnPresetCutoff" type="button">ตัวอย่าง Cutoff / Warning</button>
             </div>
 
             <div class="formula-bar">
               <span class="formula-label">Model</span>
-              <code>I_D = I_DSS(1 - V_GS/V_P)^2</code>
-              <code>V_GS = -I_D * R_S</code>
-              <code>V_DS = V_DD - I_D(R_D + R_S)</code>
+              <code id="eqDevice">—</code>
+              <code id="eqBias">—</code>
+              <code id="eqLoad">V_DS = V_DD - I_D(R_D + R_S)</code>
             </div>
           </div>
         </div>
@@ -106,20 +128,17 @@
         <div class="card">
           <div class="card-header">
             <div>
-              <h2 class="card-title">N-Channel JFET Schematic</h2>
-              <p class="card-sub">Self-bias network with Q-point node readouts</p>
+              <h2 class="card-title">2) Schematic / Bias Network</h2>
+              <p class="card-sub" id="schemSub">N-channel FET with selected bias network (G/D/S, R_D, R_S, R_G, R_1, R_2 as applicable)</p>
             </div>
             <span class="pill" id="regionPill">Region: —</span>
           </div>
           <div class="card-body schematic-body">
             <div class="schematic-wrap">
-              <svg class="schematic" viewBox="0 0 760 430" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="N-channel JFET self-bias circuit schematic">
+              <svg class="schematic" viewBox="0 0 760 430" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="FET bias circuit schematic">
                 <defs>
                   <marker id="arr" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
                     <path d="M0,0 L8,4 L0,8 z" fill="#2563eb"/>
-                  </marker>
-                  <marker id="arrGate" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
-                    <path d="M0,0 L8,4 L0,8 z" fill="#2c4c5e"/>
                   </marker>
                   <style>
                     .svg-bg{fill:#fbfdff}
@@ -137,57 +156,62 @@
                   </style>
                 </defs>
                 <rect class="svg-bg" x="0" y="0" width="760" height="430"/>
-                <!-- VDD rail -->
+                <!-- VDD -->
                 <line class="w" x1="360" y1="55" x2="520" y2="55"/>
                 <line class="w" x1="360" y1="30" x2="360" y2="55"/>
                 <line class="w" x1="344" y1="30" x2="376" y2="30"/>
                 <text class="lbl" x="360" y="20" text-anchor="middle">V<tspan font-size="9" baseline-shift="sub">DD</tspan></text>
-                <text class="val" id="svgVdd" x="392" y="24">12 V</text>
+                <text class="val" id="svgVdd" x="392" y="24">15 V</text>
                 <!-- RD -->
                 <line class="w" x1="520" y1="55" x2="520" y2="95"/>
                 <rect class="resistor" x="511" y="95" width="18" height="70" rx="2"/>
                 <line class="w" x1="520" y1="165" x2="520" y2="200"/>
-                <text class="lbl" x="560" y="110">R<tspan font-size="9" baseline-shift="sub">D</tspan></text>
-                <text class="val" id="svgRd" x="560" y="134">1.0 kΩ</text>
-                <!-- Drain node / JFET -->
+                <text class="lbl" x="555" y="110">R<tspan font-size="9" baseline-shift="sub">D</tspan></text>
+                <text class="val" id="svgRd" x="555" y="134">2 kΩ</text>
+                <!-- Drain node -->
                 <circle cx="520" cy="200" r="3.5" fill="#2c4c5e"/>
                 <line class="w2" x1="520" y1="200" x2="520" y2="225"/>
-                <text class="sm" x="560" y="198">V<tspan font-size="8" baseline-shift="sub">D</tspan></text>
-                <text class="val2" id="svgVd" x="560" y="222">—</text>
+                <text class="sm" x="555" y="198">V<tspan font-size="8" baseline-shift="sub">D</tspan></text>
+                <text class="val2" id="svgVd" x="555" y="222">—</text>
                 <text class="pin" x="532" y="238">D</text>
                 <!-- ID arrow -->
                 <line x1="520" y1="178" x2="520" y2="208" stroke="#2563eb" stroke-width="1.8" marker-end="url(#arr)"/>
-                <text class="val" id="svgId" x="620" y="172">I<tspan font-size="9" baseline-shift="sub">D</tspan> = —</text>
-                <!-- JFET symbol -->
-                <line class="w2" x1="520" y1="225" x2="520" y2="315"/>
-                <line class="w2" x1="495" y1="245" x2="495" y2="295"/>
-                <line class="w" x1="430" y1="270" x2="495" y2="270"/>
-                <path d="M495,270 L513,270" stroke="#2c4c5e" stroke-width="1.8" fill="none" marker-end="url(#arrGate)"/>
-                <text class="pin" x="470" y="254" text-anchor="end">G</text>
-                <text class="pin" x="540" y="264">Q1 (N-JFET)</text>
-                <text class="pin" x="532" y="324">S</text>
-                <!-- Source to RS and ground -->
-                <line class="w" x1="520" y1="315" x2="520" y2="350"/>
+                <text class="val" id="svgId" x="640" y="172">I<tspan font-size="9" baseline-shift="sub">D</tspan> = —</text>
+                <!-- FET symbol group (drawn/annotated by JS) -->
+                <g id="fetSymbol">
+                  <line class="w2" x1="520" y1="225" x2="520" y2="315"/>
+                  <line class="w2" x1="495" y1="245" x2="495" y2="295"/>
+                  <line class="w" x1="430" y1="270" x2="495" y2="270"/>
+                  <path d="M495,270 L513,270" stroke="#2c4c5e" stroke-width="1.8" fill="none" marker-end="url(#arr)"/>
+                  <text class="pin" x="470" y="254" text-anchor="end">G</text>
+                  <text class="pin" id="svgDeviceLabel" x="540" y="264">Q1 (N-JFET)</text>
+                  <text class="pin" x="532" y="324">S</text>
+                </g>
+                <!-- Source / RS -->
+                <line class="w" x1="520" y1="315" x2="520" y2="350" id="srcLine"/>
                 <circle cx="520" cy="335" r="3.5" fill="#2c4c5e"/>
-                <text class="sm" x="560" y="342">V<tspan font-size="8" baseline-shift="sub">S</tspan></text>
-                <text class="val2" id="svgVs" x="560" y="366">—</text>
-                <rect class="resistor" x="511" y="350" width="18" height="45" rx="2"/>
-                <line class="w" x1="520" y1="395" x2="520" y2="398"/>
-                <text class="lbl" x="560" y="390">R<tspan font-size="9" baseline-shift="sub">S</tspan></text>
-                <text class="val" id="svgRs" x="560" y="414">1.0 kΩ</text>
+                <text class="sm" x="555" y="342">V<tspan font-size="8" baseline-shift="sub">S</tspan></text>
+                <text class="val2" id="svgVs" x="555" y="366">—</text>
+                <rect class="resistor" x="511" y="350" width="18" height="45" rx="2" id="rsBox"/>
+                <line class="w" x1="520" y1="395" x2="520" y2="398" id="rsBot"/>
+                <text class="lbl" id="rsLbl" x="555" y="390">R<tspan font-size="9" baseline-shift="sub">S</tspan></text>
+                <text class="val" id="svgRs" x="555" y="414">1 kΩ</text>
                 <line class="gnd" x1="500" y1="398" x2="540" y2="398"/>
                 <line class="gnd" x1="507" y1="404" x2="533" y2="404"/>
                 <line class="gnd" x1="514" y1="410" x2="526" y2="410"/>
-                <!-- Gate to RG and ground -->
-                <line class="w" x1="370" y1="270" x2="430" y2="270"/>
-                <rect class="resistor" x="300" y="261" width="70" height="18" rx="2"/>
-                <line class="w" x1="280" y1="270" x2="300" y2="270"/>
-                <line class="w" x1="280" y1="270" x2="280" y2="398"/>
-                <text class="lbl" x="335" y="250" text-anchor="middle">R<tspan font-size="9" baseline-shift="sub">G</tspan></text>
-                <text class="sm" x="270" y="286" text-anchor="end">(I<tspan font-size="8" baseline-shift="sub">G</tspan> ≈ 0)</text>
-                <line class="gnd" x1="260" y1="398" x2="300" y2="398"/>
-                <line class="gnd" x1="267" y1="404" x2="293" y2="404"/>
-                <line class="gnd" x1="274" y1="410" x2="286" y2="410"/>
+                <!-- Gate network (dynamic, default EE02 self-bias; JS re-renders on change) -->
+                <g id="gateNetwork">
+                  <line class="w" x1="280" y1="270" x2="430" y2="270"/>
+                  <rect class="resistor" x="300" y="261" width="70" height="18" rx="2"/>
+                  <line class="w" x1="280" y1="270" x2="300" y2="270"/>
+                  <line class="w" x1="280" y1="270" x2="280" y2="398"/>
+                  <text class="lbl" x="335" y="250" text-anchor="middle">R<tspan font-size="9" baseline-shift="sub">G</tspan></text>
+                  <text class="val" x="335" y="286" text-anchor="middle">1000 kΩ</text>
+                  <line class="gnd" x1="260" y1="398" x2="300" y2="398"/>
+                  <line class="gnd" x1="267" y1="404" x2="293" y2="404"/>
+                  <line class="gnd" x1="274" y1="410" x2="286" y2="410"/>
+                  <text class="sm" x="268" y="286" text-anchor="end">V<tspan font-size="8" baseline-shift="sub">G</tspan>≈0 (I<tspan font-size="8" baseline-shift="sub">G</tspan>≈0)</text>
+                </g>
                 <!-- VGS/VDS markers -->
                 <path class="thin" d="M420,286 C392,286 392,330 420,330"/>
                 <line class="thin" x1="420" y1="286" x2="420" y2="278"/>
@@ -199,13 +223,15 @@
                 <line class="thin" x1="650" y1="335" x2="650" y2="345"/>
                 <text class="sm" x="660" y="268">V<tspan font-size="8" baseline-shift="sub">DS</tspan></text>
                 <text class="val2" id="svgVds" x="660" y="292">—</text>
-                <!-- Q-point box -->
-                <rect class="qbox" x="28" y="92" width="200" height="145" rx="10"/>
-                <text x="44" y="116" font-family="IBM Plex Sans, sans-serif" font-size="11" font-weight="700" fill="#2c4c5e">Q-POINT (DC OPERATING POINT)</text>
-                <text class="lbl" x="44" y="144">I<tspan font-size="9" baseline-shift="sub">DQ</tspan>  = <tspan id="svgQ_id" class="val">—</tspan></text>
-                <text class="lbl" x="44" y="168">V<tspan font-size="9" baseline-shift="sub">GSQ</tspan> = <tspan id="svgQ_vgs" class="val">—</tspan></text>
-                <text class="lbl" x="44" y="192">V<tspan font-size="9" baseline-shift="sub">DSQ</tspan> = <tspan id="svgQ_vds" class="val">—</tspan></text>
-                <text x="44" y="216" font-family="IBM Plex Sans, sans-serif" font-size="12" fill="#2c4c5e">Region: <tspan id="svgQ_region" font-weight="700" fill="#0f766e">—</tspan></text>
+                <!-- Q box -->
+                <rect class="qbox" x="28" y="72" width="215" height="170" rx="10"/>
+                <text x="44" y="96" font-family="IBM Plex Sans, sans-serif" font-size="11" font-weight="700" fill="#2c4c5e">Q-POINT (DC)</text>
+                <text class="lbl" x="44" y="122">I<tspan font-size="9" baseline-shift="sub">DQ</tspan>  = <tspan id="svgQ_id" class="val">—</tspan></text>
+                <text class="lbl" x="44" y="144">V<tspan font-size="9" baseline-shift="sub">GSQ</tspan> = <tspan id="svgQ_vgs" class="val">—</tspan></text>
+                <text class="lbl" x="44" y="166">V<tspan font-size="9" baseline-shift="sub">DSQ</tspan> = <tspan id="svgQ_vds" class="val">—</tspan></text>
+                <text class="lbl" x="44" y="188">V<tspan font-size="9" baseline-shift="sub">G</tspan>/<tspan>V</tspan><tspan font-size="9" baseline-shift="sub">S</tspan>/<tspan>V</tspan><tspan font-size="9" baseline-shift="sub">D</tspan> = <tspan id="svgQ_nodes" class="val">—</tspan></text>
+                <text x="44" y="214" font-family="IBM Plex Sans, sans-serif" font-size="12" fill="#2c4c5e">Region: <tspan id="svgQ_region" font-weight="700" fill="#0f766e">—</tspan></text>
+                <text x="44" y="232" font-family="IBM Plex Sans, sans-serif" font-size="10" fill="#64748b" id="svgQ_note">—</text>
               </svg>
             </div>
           </div>
@@ -214,65 +240,60 @@
 
       <!-- Results strip -->
       <section class="results-strip">
-        <div class="result-card">
-          <div class="result-label">I<sub>DQ</sub> (Drain Current)</div>
-          <div class="result-value"><span id="kpiIdq">—</span> <small>mA</small></div>
-        </div>
-        <div class="result-card">
-          <div class="result-label">V<sub>GSQ</sub> (Gate-Source)</div>
-          <div class="result-value"><span id="kpiVgsq">—</span> <small>V</small></div>
-        </div>
-        <div class="result-card">
-          <div class="result-label">V<sub>DSQ</sub> (Drain-Source)</div>
-          <div class="result-value"><span id="kpiVdsq">—</span> <small>V</small></div>
-        </div>
-        <div class="result-card">
-          <div class="result-label">Operating Region</div>
-          <div class="result-value result-value-text"><span id="kpiRegion">—</span></div>
-          <div class="result-note" id="kpiRegionNote">Run simulation to classify</div>
-        </div>
+        <div class="result-card"><div class="result-label">I<sub>DQ</sub></div><div class="result-value"><span id="kpiIdq">—</span> <small>mA</small></div></div>
+        <div class="result-card"><div class="result-label">V<sub>GSQ</sub></div><div class="result-value"><span id="kpiVgsq">—</span> <small>V</small></div></div>
+        <div class="result-card"><div class="result-label">V<sub>DSQ</sub></div><div class="result-value"><span id="kpiVdsq">—</span> <small>V</small></div></div>
+        <div class="result-card"><div class="result-label">V<sub>G</sub> / V<sub>S</sub> / V<sub>D</sub></div><div class="result-value result-value-text" style="font-size:16px"><span id="kpiNodes">—</span></div></div>
+        <div class="result-card"><div class="result-label">Operating Status</div><div class="result-value result-value-text"><span id="kpiRegion">—</span></div><div class="result-note" id="kpiRegionNote">—</div></div>
       </section>
-
       <section class="grid-bottom">
         <!-- Charts -->
         <div class="card">
           <div class="card-header">
             <div>
-              <h2 class="card-title">Characteristic Curves</h2>
-              <p class="card-sub">Transfer curve and drain/output characteristic with operating point</p>
+              <h2 class="card-title">3) กราฟทางวิศวกรรม (ER-04)</h2>
+              <p class="card-sub">Transfer Characteristic + Bias Line (จุดตัด = Q) และ DC Drain Load Line (Q บนเส้นโหลด) — คำนวณจาก Input ปัจจุบัน</p>
             </div>
           </div>
           <div class="card-body charts-body">
             <div class="chart-block">
-              <div class="chart-title">I<sub>D</sub> vs V<sub>GS</sub> (Transfer Characteristic)</div>
-              <div class="chart-legend"><span class="dot dot-blue"></span>Shockley curve <span class="dot dot-green"></span>Self-bias load line <span class="dot dot-amber"></span>Q-point</div>
+              <div class="chart-title">A. I<sub>D</sub> vs V<sub>GS</sub> (Transfer + Bias Line)</div>
+              <div class="chart-legend"><span class="dot dot-blue"></span>Device transfer <span class="dot dot-green"></span>Bias relation/line <span class="dot dot-amber"></span>Q-point</div>
               <div class="chart-wrap"><canvas id="transferChart" width="900" height="420"></canvas></div>
-              <p class="chart-note">Load line: V<sub>GS</sub> = −I<sub>D</sub>R<sub>S</sub>. Curve valid for V<sub>P</sub> ≤ V<sub>GS</sub> ≤ 0 (cutoff at/below V<sub>P</sub>).</p>
+              <p class="chart-note" id="transferNote">—</p>
             </div>
             <div class="chart-block">
-              <div class="chart-title">I<sub>D</sub> vs V<sub>DS</sub> (Drain Characteristic / Load Line)</div>
-              <div class="chart-legend"><span class="dot dot-blue"></span>JFET curves <span class="dot dot-green"></span>DC load line <span class="dot dot-red"></span>Saturation boundary <span class="dot dot-amber"></span>Q-point</div>
+              <div class="chart-title">B. I<sub>D</sub> vs V<sub>DS</sub> (DC Drain Load Line)</div>
+              <div class="chart-legend"><span class="dot dot-green"></span>DC load line <span class="dot dot-red"></span>Saturation limit (concept) <span class="dot dot-amber"></span>Q-point</div>
               <div class="chart-wrap"><canvas id="outputChart" width="900" height="420"></canvas></div>
-              <p class="chart-note">DC load line: I<sub>D</sub> = (V<sub>DD</sub> − V<sub>DS</sub>) / (R<sub>D</sub> + R<sub>S</sub>). Saturation boundary: V<sub>DS</sub> = V<sub>GS</sub> − V<sub>P</sub>.</p>
+              <p class="chart-note">DC load line: I<sub>D</sub> = (V<sub>DD</sub> − V<sub>DS</sub>) / (R<sub>D</sub> + R<sub>S</sub>). จุด Q ต้องอยู่บนเส้นโหลดและสอดคล้องกับค่าที่คำนวณ</p>
             </div>
           </div>
         </div>
 
-        <!-- Validation -->
+        <!-- Validation / Equations -->
         <div class="card">
           <div class="card-header">
             <div>
-              <h2 class="card-title">Validation</h2>
-              <p class="card-sub">Saturation condition and operating-point checks</p>
+              <h2 class="card-title">4) สมการที่ใช้จริง + ตรวจ Operating Region (ER-02/ER-06)</h2>
+              <p class="card-sub">แสดงเหตุผลทางอิเล็กทรอนิกส์ ไม่ยืนยัน PASS มั่วเมื่อ Cutoff/Invalid/ไม่ผ่าน Saturation</p>
             </div>
             <span class="status-badge" id="validationBadge">PENDING</span>
           </div>
           <div class="card-body">
             <div class="validation-main" id="saturationCard">
-              <div class="validation-main-title">Saturation check (N-channel JFET)</div>
-              <div class="validation-equation">V<sub>DS</sub> ≥ V<sub>GS</sub> − V<sub>P</sub></div>
+              <div class="validation-main-title">Saturation / Model validity check</div>
+              <div class="validation-equation" id="satEquation">—</div>
               <div class="validation-values" id="satValues">Run simulation to evaluate.</div>
               <div class="validation-result" id="satResult">—</div>
+            </div>
+            <div class="eq-box">
+              <div class="eq-title">สมการที่ใช้ (อ้างอิง Input ปัจจุบัน)</div>
+              <div class="eq-line"><span class="eq-k">Device:</span> <code id="eqDevice2">—</code></div>
+              <div class="eq-line"><span class="eq-k">Bias relation:</span> <code id="eqBias2">—</code></div>
+              <div class="eq-line"><span class="eq-k">V_GS relation:</span> <code id="eqVgs2">—</code></div>
+              <div class="eq-line"><span class="eq-k">Node/Load:</span> <code id="eqLoad2">—</code></div>
+              <div class="eq-line"><span class="eq-k">Note:</span> <span id="eqNote" class="muted">—</span></div>
             </div>
             <div class="check-list" id="checkList">
               <div class="check-item"><span class="check-name">Waiting for simulation...</span><span class="badge badge-muted">—</span></div>
@@ -281,15 +302,14 @@
           </div>
         </div>
       </section>
+
+      <footer class="footer-note">
+        <p>Lab 06 (ต่อยอด Lab 5) · N-channel DC bias · หน่วย: V, kΩ, mA, K=mA/V² · ผลลัพธ์อัปเดตตาม Input ปัจจุบัน (ไม่ใช้ค่าค้าง) · <span id="solverMode">solver: —</span></p>
+      </footer>
     </main>
-
-    <footer class="footer">
-      <span>JFET Circuit Virtual Lab - Lab 05 – N-Channel Shockley Model – Self-Bias Network</span>
-      <span class="footer-right">Solver: local <code>/api/analyze</code> or built-in browser fallback</span>
-    </footer>
   </div>
-
   <script src="browser_solver.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
+

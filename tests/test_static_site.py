@@ -1,4 +1,4 @@
-import unittest
+﻿import unittest
 from html.parser import HTMLParser
 from pathlib import Path
 
@@ -12,6 +12,7 @@ class IndexParser(HTMLParser):
         self.stylesheets: list[str] = []
         self.scripts: list[str] = []
         self.button_ids: set[str] = set()
+        self.ids: set[str] = set()
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         data = dict(attrs)
@@ -19,6 +20,8 @@ class IndexParser(HTMLParser):
             self.stylesheets.append(data["href"])
         if tag == "script" and data.get("src"):
             self.scripts.append(data["src"])
+        if data.get("id"):
+            self.ids.add(data["id"])
         if tag == "button" and data.get("id"):
             self.button_ids.add(data["id"])
 
@@ -38,10 +41,10 @@ class StaticSiteTests(unittest.TestCase):
         self.assertFalse([href for href in parser.stylesheets if href.startswith("/")])
         self.assertFalse([src for src in parser.scripts if src.startswith("/")])
 
-    def test_root_entry_point_has_preset_and_csv_controls(self) -> None:
-        ids = parse_index().button_ids
-        for button_id in ("btnPresetSaturation", "btnPresetTriode", "btnExportCsv"):
-            self.assertIn(button_id, ids)
+    def test_lab06_controls_exist(self) -> None:
+        ids = parse_index().ids
+        for needed in ("caseSelect", "btnRun", "btnPresetRef", "btnPresetCutoff", "btnExportCsv", "transferChart", "outputChart"):
+            self.assertIn(needed, ids)
 
 
 if __name__ == "__main__":

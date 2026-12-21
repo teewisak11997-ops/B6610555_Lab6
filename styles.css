@@ -217,3 +217,14 @@ code{font-family:var(--mono)}
   .value-box input{width:100%}
   .chart-wrap canvas{height:280px}
 }
+/* extra styles for Lab 06 */
+.case-row{margin-bottom:14px}
+.select{width:100%;padding:10px 12px;border:1px solid #cbd5e1;border-radius:8px;font:500 14px var(--sans);background:#fff;color:#0f172a}
+.select:focus{outline:none;border-color:#60a5fa;box-shadow:0 0 0 3px rgba(37,99,235,0.1)}
+.controls-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 18px}
+.eq-box{margin-top:14px;padding:12px 14px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;font-size:13px}
+.eq-title{font-weight:700;color:#0f172a;margin-bottom:8px}
+.eq-line{margin:4px 0;line-height:1.6}
+.eq-k{color:#475569;font-weight:600;margin-right:6px}
+.footer-note{padding:8px 4px 0;color:#64748b;font-size:12px}
+@media(max-width:900px){.controls-grid{grid-template-columns:1fr}}

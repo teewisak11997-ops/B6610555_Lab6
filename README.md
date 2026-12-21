@@ -1,270 +1,150 @@
-# Lab 05 - N-Channel JFET Self-Bias Virtual Lab
+﻿# Lab 06 - FET Bias & Q-Point Analyzer (ต่อยอด Lab 5)
 
-ENG29 2121 — Virtual Lab / CLI สำหรับวิเคราะห์ **N-channel JFET self-bias DC circuit**  
-A submission-ready virtual lab with two characteristic graphs, a live circuit schematic, Q-point display, region status, validation box, region presets, and CSV export.
+ENG29 2121 — FET Bias & Q-Point Analyzer (N-channel DC bias)  
+ต่อยอดจากโปรเจกต์ Lab 5 (`B6610555_Lab5`) ให้ครอบคลุม JFET / d-MOSFET / e-MOSFET และวงจรไบอัส EE01–EE09 พร้อมกราฟ Q-point, ตรวจ Operating Region และ Web UI ที่ใช้งานได้จริง
 
 ---
 
-## Group Members & Student IDs / สมาชิกกลุ่มและรหัสนักศึกษา
+## สมาชิกกลุ่ม / Student IDs
 
 - [ใส่ชื่อ-นามสกุล สมาชิกคนที่ 1] ([ใส่รหัสนักศึกษา])
 - [ใส่ชื่อ-นามสกุล สมาชิกคนที่ 2 ถ้ามี] ([ใส่รหัสนักศึกษา])
 
 ---
 
-## Live Demo / Repository
+## Repository / Live Demo
 
-- **Live Demo URL:** https://[ใส่-GitHub-Username].github.io/[ใส่ชื่อ-Repo]/
-- **GitHub Repository:** [ใส่ลิงก์ GitHub Repository ของคุณ เช่น https://github.com/username/jfet-virtual-lab.git]
+- **GitHub Repository (Lab 6):** https://github.com/teewisak11997-ops/B6610555_Lab6.git
+- **Live Demo (GitHub Pages):** https://teewisak11997-ops.github.io/B6610555_Lab6/
+- **ต่อยอดจาก Lab 5:** https://github.com/teewisak11997-ops/B6610555_Lab5.git
 
-> แทนที่ข้อความใน `[...]` ด้วยชื่อจริงของคุณก่อนส่งงาน / Replace every `[...]` placeholder before submission.
-
----
-
-## Project Overview / ภาพรวมโปรเจกต์
-
-โปรเจกต์นี้จำลองการหา **Q-point** ของ N-channel JFET แบบ self-bias โดยผู้ใช้ป้อนค่า `I_DSS`, `V_P`, `V_DD`, `R_D`, `R_S` แล้วโปรแกรมจะคำนวณ `I_DQ`, `V_GSQ`, `V_DSQ`, ตรวจสอบย่านทำงาน และแสดงผลเป็นกราฟพร้อมสถานะความถูกต้อง
-
-This project calculates the DC operating point of an N-channel JFET self-bias circuit from lab-style inputs (`I_DSS` in mA, voltages in V, resistors in kΩ). It provides:
-
-- **Transfer Characteristic:** `I_D` vs `V_GS`
-- **Output / Drain Characteristic:** `I_D` vs `V_DS` with the Q-point clearly marked
-- **Circuit Schematic:** N-channel JFET with `V_DD`, `R_D`, `R_S`, `R_G`, and live Q-point labels
-- **Q-point Display:** `I_DQ`, `V_GSQ`, `V_DSQ`, and Region Status (`Saturation` / `Triode` / `Cut-off`)
-- **Validation Box:** `V_DS >= V_GS - V_P` and `V_P <= V_GS <= 0`
-- **Presets:** `Preset 1: Saturation Region` and `Preset 2: Triode Region`
-- **Bonus:** export the Q-point and validation data to CSV (`jfet-lab05-qpoint.csv`) plus the existing JSON export
-
-The GitHub Pages version is a **static site**: it runs directly from `index.html` using a built-in JavaScript solver fallback and does **not** need a Python or Node backend. For local use, `web/server.py` serves the same UI and optionally uses the Python solver through `/api/analyze`.
+> หากรันบนเครื่อง ให้เปิด `http://127.0.0.1:8000/` (ดูหัวข้อ How to run)
 
 ---
 
-## Circuit Description & Equations / คำอธิบายวงจรและสมการ
+## ภาพรวม (Project Overview)
 
-### Self-bias circuit
+ระบบคำนวณจุดทำงาน DC (Q-point) ของ FET แบบ N-channel จากพารามิเตอร์ที่ผู้ใช้ป้อน (หน่วย V, kΩ, mA, K=mA/V²) โดยแสดง:
+- `I_DQ`, `V_GSQ`, `V_DSQ` และแรงดันโหนด `V_G`, `V_S`, `V_D`
+- สมการอุปกรณ์/วงจรไบอัสที่ใช้จริง (Shockley สำหรับ JFET/d-MOSFET, Square-law สำหรับ e-MOSFET)
+- สถานะ Operating Region: **Saturation (model-valid)** / **Cutoff** / **Invalid** / **Region fail (ไม่ผ่าน Saturation)**
+- กราฟ 2 ชุด: **Transfer Characteristic + Bias Line (จุดตัด = Q)** และ **DC Drain Load Line (Q บนเส้นโหลด)**
+- Schematic ที่เปลี่ยนตามชนิดอุปกรณ์ (JFET/d-MOSFET/e-MOSFET) และรูปแบบไบอัสจริง
 
-Gate is tied to ground through `R_G`. Because the gate current is approximately zero (`I_G ≈ 0`), `R_G` is circuit context only and does not enter the DC equations.
-
-```text
-V_DD ── R_D ── Drain(Q1)
-                 │
-              N-JFET
-                 │
-              Source ── R_S ── GND
-Gate ── R_G ── GND
-```
-
-### 1. Shockley transfer equation
-
-Use Shockley's equation only inside the valid gate-source range:
-
-```text
-I_D = I_DSS * (1 - V_GS / V_P)^2      for V_P <= V_GS <= 0
-```
-
-Cut-off condition:
-
-```text
-I_D = 0                                when V_GS <= V_P
-```
-
-For an N-channel JFET, `V_P < 0`.
-
-### 2. Self-bias line
-
-With `V_G = 0` and `V_S = I_D * R_S`:
-
-```text
-V_GS = -I_D * R_S
-```
-
-This comes from `V_G = 0` and `V_S = I_D * R_S`, so `V_GS = V_G - V_S = -I_D * R_S`.
-
-Substitute this into Shockley's equation and solve the resulting quadratic. Keep only roots with `I_D > 0` and `V_P <= V_GS <= 0`; the physical Shockley-region root is selected.
-
-### 3. Drain-source voltage
-
-```text
-V_DS = V_DD - I_D * (R_D + R_S)
-```
-
-### 4. Operating-region and validity conditions
-
-```text
-Saturation : V_DS >= V_GS - V_P
-Triode     : V_DS <  V_GS - V_P while V_P < V_GS <= 0
-Cut-off    : V_GS <= V_P and I_D = 0
-```
-
-The validation box checks:
-
-```text
-V_P <= V_GS <= 0
-V_DS >= V_GS - V_P
-I_G ≈ 0
-```
-
-The UI labels the Python API's `Ohmic` result as `Triode` so that the displayed statuses match the lab requirement (`Saturation` / `Triode` / `Cut-off`).
-
-### Reference result
-
-With `I_DSS = 10 mA`, `V_P = -4 V`, `V_DD = 12 V`, `R_D = 1 kΩ`, `R_S = 1 kΩ`:
-
-```text
-I_DQ  = 2.1467 mA
-V_GSQ = -2.1467 V
-V_DSQ = 7.7066 V
-Region: Saturation
-Check : 7.7066 V >= 1.8533 V  (PASS)
-```
-
-Manual-vs-script validation cases (J1, J3, J4, J5, J6) are documented in [`docs/validation.md`](docs/validation.md).
+ผลคำนวณอัปเดตตาม Input ปัจจุบันเสมอ (ไม่ใช้ค่าค้าง) และ **ไม่แสดง PASS/VALID มั่ว** เมื่ออยู่นอกเงื่อนไขโมเดล
 
 ---
 
-## How to use / วิธีใช้งาน
+## ขอบเขตวงจรที่รองรับ (EE01–EE09)
 
-### A. GitHub Pages (no backend)
+| Case | Device | Bias method |
+|---|---|---|
+| EE01 | JFET (N) | Fixed Bias |
+| EE02 | JFET (N) | Self-Bias |
+| EE03 | JFET (N) | Voltage-Divider Bias |
+| EE04 | d-MOSFET (N, depletion) | Fixed Bias |
+| EE05 | d-MOSFET (N, depletion) | Self-Bias |
+| EE06 | d-MOSFET (N, depletion) | Voltage-Divider Bias |
+| EE07 | e-MOSFET (N, enhancement) | Fixed Bias |
+| EE08 | e-MOSFET (N, enhancement) | Voltage-Divider Bias |
+| EE09 | e-MOSFET (N, enhancement) | Drain-to-Gate Feedback Bias |
 
-1. Open the live demo URL above after the repository owner replaces the placeholders.
-2. The page loads `index.html`, `styles.css`, `browser_solver.js`, and `app.js` with relative paths.
-3. Change parameters or click `Preset 1: Saturation Region` / `Preset 2: Triode Region`.
-4. Click **Run Simulation** or **Validate** to refresh the charts, schematic, Q-point, and validation box.
-5. Click **CSV** to download `jfet-lab05-qpoint.csv`.
+> Drain-to-Gate Feedback (EE09): gate ต่อ drain ผ่าน `R_G` (`I_G≈0`) ทำให้ `V_G≈V_D` และ `V_GS = V_DD - I_D*(R_D+R_S)` (เมื่อ `R_S=0`).
 
-### B. Local web app (optional Python API)
+---
 
-Python 3 is required only for the optional local API server.
+## สมการและการตรวจ Region (Equations & Model Validity)
 
+### JFET / d-MOSFET — Shockley
+`I_D = I_DSS * (1 - V_GS/V_P)^2` (เมื่ออยู่ในช่วงที่โมเดลใช้ได้)
+- Cutoff: `V_GS <= V_P` ⇒ `I_D = 0`
+- JFET (N): ต้องไม่ใช้ `V_GS > 0` (reverse-biased gate) เป็นจุดทำงานปกติ
+- d-MOSFET: อนุญาต `V_GS` เป็นบวกได้ (depletion-mode)
+
+### e-MOSFET — Square-law
+`I_D = K (V_GS - V_T)^2` เมื่อ `V_GS > V_T`
+- Cutoff: `V_GS <= V_T` ⇒ `I_D = 0` (ไม่ใช้ Shockley กับ e-MOSFET)
+
+### Bias relations
+- Fixed Bias: `V_G = V_GG` (fixed), `V_S = I_D*R_S`, `V_GS = V_G - I_D*R_S`
+- Self-Bias: `V_G ≈ 0` (ผ่าน `R_G`), `V_GS = -I_D*R_S`
+- Voltage-Divider: `V_G = V_DD*R2/(R1+R2)`, `V_GS = V_G - I_D*R_S`
+- Drain-to-Gate Feedback: `V_G = V_D` (`I_G≈0`), `V_GS = V_D - V_S = V_DD - I_D*(R_D+R_S)`
+
+### Node/Load & Saturation check (ER-02 / ER-06)
+`V_S = I_D*R_S`, `V_D = V_DD - I_D*R_D`, `V_DS = V_D - V_S = V_DD - I_D*(R_D+R_S)`
+
+ตรวจเงื่อนไข Saturation (ideal model):
+- JFET/d-MOSFET: `V_DS >= V_GS - V_P`
+- e-MOSFET: `V_DS >= V_GS - V_T`
+
+หากไม่ผ่านเงื่อนไข / Cutoff / ไม่มีรากทางฟิสิกส์ที่ใช้ได้ ระบบจะแสดง **WARNING/FAIL** พร้อมเหตุผล และไม่ประกาศว่า VALID
+
+---
+
+## กราฟ (ER-04)
+
+1. **Transfer Characteristic + Bias Line** — แกน `V_GS (V)` vs `I_D (mA)` พล็อตเส้น transfer ของอุปกรณ์และเส้น bias relation ของวงจร แล้วทำเครื่องหมายจุดตัด **Q (`V_GSQ`, `I_DQ`)**
+2. **DC Drain Load Line** — แกน `V_DS (V)` vs `I_D (mA)` พล็อตเส้นโหลด `I_D = (V_DD - V_DS)/(R_D+R_S)` และทำเครื่องหมาย **Q (`V_DSQ`, `I_DQ`)**
+
+กราฟคำนวณจาก Input ปัจจุบันและอัปเดตเมื่อเปลี่ยนพารามิเตอร์
+
+---
+
+## Web UI
+
+- เลือกกรณี EE01–EE09 (ชนิด FET + วิธีไบอัส)
+- ปรับพารามิเตอร์พร้อมหน่วย (V, kΩ, mA, mA/V²) เฉพาะค่าที่เกี่ยวข้องกับวงจร
+- ดู Schematic ที่สอดคล้องกับอุปกรณ์/การต่อวงจร, ผล Q-point, สมการที่ใช้จริง, และกราฟ
+- ปุ่มโหลดค่าตัวอย่างตามสเปก และปุ่มตัวอย่าง Cutoff/Warning
+- ทำงานแบบ static (GitHub Pages) ด้วย `browser_solver.js` หรือใช้ Python API ภายในเครื่อง
+
+---
+
+## How to run
+
+### 1) Local web (แนะนำ)
 ```bash
-python -m pip install -r requirements.txt
 python web/server.py
 ```
+เปิดเบราว์เซอร์ที่: `http://127.0.0.1:8000/`
 
-Open:
+### 2) Static / GitHub Pages
+เปิด `index.html` โดยตรง หรือผ่าน GitHub Pages (root) — ใช้ `browser_solver.js` คำนวณในเบราว์เซอร์
 
-```text
-http://127.0.0.1:8000/
-```
-
-Custom port:
-
-```bash
-python web/server.py 8001
-```
-
-On `localhost` / `127.0.0.1`, the UI first calls `POST /api/analyze`, which reuses `src/jfet_analyzer.py`. If the server is stopped, the same UI automatically falls back to `browser_solver.js`.
-
-### C. CLI analyzer
-
-Run from the project root:
-
-```bash
-python src/jfet_analyzer.py
-```
-
-Prompts:
-
-- `I_DSS (mA)`
-- `V_P (V, negative for N-channel, e.g. -4)`
-- `V_DD (V)`
-- `R_D (kΩ)`
-- `R_S (kΩ)`
-- Custom `V_GS` sweep choice (press `n` for the default `V_P` to `0 V` sweep)
-
-The CLI prints the DC result and saves the transfer plot to `outputs/jfet_analysis.png`.
-
-### D. Tests
-
+### 3) Tests
 ```bash
 python -m unittest discover -s tests -v
-node --test tests/browser_solver.test.js
+node tests/browser_solver.test.js
 ```
 
 ---
 
-## UI Features / ฟีเจอร์ในหน้าเว็บ
-
-- Two main graphs: transfer characteristic and output/drain characteristic with a marked Q-point
-- Live IEC-style circuit schematic with dark slate resistor blocks and three-bar grounds
-- Q-point cards and region pill
-- Validation box with pass/fail status and Thai/English reason text
-- **Preset 1: Saturation Region** — `V_DD = 12 V`, others default → `V_DSQ = 7.7066 V`, PASS
-- **Preset 2: Triode Region** — `V_DD = 5 V`, others default → `V_DSQ = 0.7066 V`, saturation FAIL, region `Triode`
-- **Export** for JSON and **CSV** for a compact spreadsheet-friendly table
-- Clean light theme with UTF-8 units and symbols (`Ω`, `≈`, `≤`, `≥`, `–`)
-
----
-
-## Technologies / เทคโนโลยีที่ใช้
-
-- **Frontend:** HTML5, CSS3, SVG, vanilla JavaScript (no framework, no build step)
-- **Static hosting:** GitHub Pages, root folder source
-- **Local API/server:** Python 3 standard library (`http.server`)
-- **CLI / core solver:** Python 3, `numpy`, `matplotlib`
-- **Browser solver:** `browser_solver.js`, a parity port of the local API for backend-free hosting
-- **Tests:** Python `unittest`, Node.js built-in test runner
-
-`requirements.txt` contains:
-
-```text
-matplotlib
-numpy
-```
-
----
-
-## Folder Structure / โครงสร้างไฟล์
-
+## โครงสร้างไฟล์
 ```text
 .
-├── index.html                  # GitHub Pages entry point (static)
-├── styles.css                  # Light-theme UI styles
-├── app.js                      # UI, charts, presets, CSV, solver orchestration
-├── browser_solver.js           # Browser-side solver for static hosting
-├── README.md                   # This submission README
-├── requirements.txt
+├── index.html              # Web UI (Lab 06)
+├── styles.css
+├── app.js                  # UI + charts + solver orchestration
+├── browser_solver.js       # Browser solver (EE01–EE09) for static hosting
 ├── web/
-│   └── server.py               # Local stdlib server + /api/analyze + /api/health
+│   └── server.py           # Local static server + /api/analyze (uses src/fet_analyzer.py)
 ├── src/
-│   └── jfet_analyzer.py        # CLI / core calculation logic
+│   ├── fet_analyzer.py     # Core DC bias/Q-point solver (EE01–EE09)
+│   └── jfet_analyzer.py    # (Lab 5 legacy) JFET self-bias analyzer
 ├── tests/
-│   ├── test_schematic_svg.py
-│   ├── test_static_site.py
+│   ├── test_fet_analyzer.py
 │   ├── test_readme.py
+│   ├── test_static_site.py
+│   ├── test_schematic_svg.py
 │   └── browser_solver.test.js
-├── docs/
-│   ├── ideas.md
-│   ├── design.md
-│   ├── validation.md
-│   └── superpowers/            # Design and implementation records
-└── outputs/
-    └── jfet_analysis.png       # Generated CLI plot
+└── README.md
 ```
 
 ---
 
-## GitHub Pages Setup / ตั้งค่า GitHub Pages
+## หมายเหตุ
 
-After pushing to GitHub:
-
-1. Go to the repository page.
-2. Open **Settings**.
-3. In the left sidebar, select **Pages**.
-4. Under **Build and deployment**, set **Source** to **Deploy from a branch**.
-5. Set **Branch** to `main`.
-6. Set the folder to **`/ (root)`**.
-7. Click **Save**.
-8. Wait for the deployment to finish, then use `https://[ใส่-GitHub-Username].github.io/[ใส่ชื่อ-Repo]/` as the live demo URL.
-
-No backend, Python server, or Node server is required on GitHub Pages; `browser_solver.js` handles the calculation in the browser.
-
----
-
-## Notes / หมายเหตุ
-
-- DC analysis only; AC small-signal analysis, MOSFETs, and SPICE are out of scope.
-- `R_G` does not affect the DC Q-point because `I_G ≈ 0`.
-- `docs/design.md` records the approved CLI design and data-flow diagram.
-- `docs/ideas.md` records the original idea and review decisions.
-- `docs/validation.md` records the manual-vs-script verification cases.
+- วิเคราะห์ DC แบบ ideal model (N-channel) เพื่อการเรียนรู้ตามรายวิชา Engineering Electronics
+- `R_G` ไม่กระทบสมการ DC เมื่อสมมติ `I_G ≈ 0`
+- ทุกคำตอบต้องตรวจ Operating Region และข้อจำกัดโมเดลก่อนสรุปว่าเป็น Q-point ที่ใช้งานได้

@@ -1,61 +1,32 @@
-const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const path = require('node:path');
-const test = require('node:test');
-const vm = require('node:vm');
-
+﻿const fs = require('fs');
+const path = require('path');
+const vm = require('vm');
 const solverPath = path.join(__dirname, '..', 'browser_solver.js');
-const context = vm.createContext({ console });
-vm.runInContext(fs.readFileSync(solverPath, 'utf8'), context, { filename: solverPath });
-const solver = context.JFETBrowserSolver;
+const ctx = vm.createContext({ console });
+vm.runInContext(fs.readFileSync(solverPath, 'utf8'), ctx, { filename: solverPath });
+const solver = ctx.FETBrowserSolver;
 
-const basePayload = {
-  vdd_v: 12,
-  rd_kohm: 1,
-  rs_kohm: 1,
-  rg_kohm: 1000,
-  idss_ma: 10,
-  vp_v: -4,
-  sweep_points: 220,
-};
-
-function near(actual, expected, tolerance = 1e-9) {
-  assert.ok(actual !== null && actual !== undefined, `expected a number, got ${actual}`);
-  assert.ok(Math.abs(actual - expected) <= tolerance, `${actual} is not within ${tolerance} of ${expected}`);
+function run(caseId){
+  const p = solver.defaultInputs(caseId); p.case_id = caseId;
+  return solver.analyze(p);
 }
-
-test('default self-bias case matches the Python API Q-point', () => {
-  const result = solver.analyze(basePayload);
-  assert.equal(result.ok, true);
-  near(result.qpoint.id_ma, 2.14670016771568);
-  near(result.qpoint.vgs_v, -2.14670016771568);
-  near(result.qpoint.vds_v, 7.70659966456864);
-  assert.equal(result.qpoint.region, 'Saturation');
-  assert.equal(result.qpoint.saturation_pass, true);
-});
-
-test('triode preset has positive V_DS but fails the saturation bound', () => {
-  const result = solver.analyze({ ...basePayload, vdd_v: 5 });
-  assert.equal(result.ok, true);
-  assert.equal(result.qpoint.region, 'Triode');
-  assert.equal(result.qpoint.saturation_pass, false);
-  near(result.qpoint.vds_v, 0.70659966456864);
-  near(result.qpoint.vds_saturation_limit_v, 1.85329983228432);
-});
-
-test('non-negative V_P is rejected with a clear error', () => {
-  const result = solver.analyze({ ...basePayload, vp_v: 0 });
-  assert.equal(result.ok, false);
-  assert.ok(result.errors.some((error) => error.includes('V_P')));
-});
-
-test('CSV export includes inputs, Q-point, region, and saturation check', () => {
-  const result = solver.analyze(basePayload);
-  const csv = solver.buildCsv(basePayload, result, '2026-12-15T00:00:00.000Z');
-  assert.match(csv, /"V_DD","12","V"/);
-  assert.match(csv, /"I_DQ","2\.1467","mA"/);
-  assert.match(csv, /"V_GSQ","-2\.1467","V"/);
-  assert.match(csv, /"V_DSQ","7\.7066","V"/);
-  assert.match(csv, /"Region","Saturation",""/);
-  assert.match(csv, /"Saturation check","PASS",""/);
-});
+const cases = ['EE01','EE02','EE03','EE04','EE05','EE06','EE07','EE08','EE09'];
+let ok = true;
+for (const c of cases){
+  const r = run(c);
+  const q = r.qpoint || {};
+  console.log(c, r.ok, q.status, 'ID=', q.id_ma, 'VGS=', q.vgs_v, 'VDS=', q.vds_v);
+  if (!r.ok || q.status !== 'VALID_SATURATION') ok = false;
+}
+// cutoff tests
+const c1 = solver.analyze({case_id:'EE01', ...solver.defaultInputs('EE01'), vgg_v:-6});
+console.log('EE01 cutoff', c1.qpoint.status, c1.qpoint.id_ma);
+if (c1.qpoint.status !== 'CUTOFF') ok=false;
+const c2 = solver.analyze({case_id:'EE07', ...solver.defaultInputs('EE07'), vgg_v:1});
+console.log('EE07 cutoff', c2.qpoint.status, c2.qpoint.id_ma);
+if (c2.qpoint.status !== 'CUTOFF') ok=false;
+const c3 = solver.analyze({case_id:'EE02', ...solver.defaultInputs('EE02'), vdd_v:4});
+console.log('EE02 region fail', c3.qpoint.status, c3.qpoint.saturation_pass);
+if (c3.qpoint.status !== 'REGION_FAIL') ok=false;
+console.log('ALL_OK=' + ok);
+process.exit(ok?0:1);
