@@ -46,6 +46,22 @@ class StaticSiteTests(unittest.TestCase):
         for needed in ("caseSelect", "btnRun", "btnPresetRef", "btnPresetCutoff", "btnExportCsv", "transferChart", "outputChart"):
             self.assertIn(needed, ids)
 
+    def test_pages_workflow_publishes_static_assets(self) -> None:
+        workflow = ROOT / ".github" / "workflows" / "deploy-pages.yml"
+        self.assertTrue(workflow.is_file())
+        text = workflow.read_text(encoding="utf-8")
+        for needed in (
+            "actions/configure-pages@v5",
+            "actions/upload-pages-artifact@v3",
+            "actions/deploy-pages@v4",
+            "index.html",
+            "styles.css",
+            "app.js",
+            "browser_solver.js",
+            "branches: [main]",
+        ):
+            self.assertIn(needed, text)
+
 
 if __name__ == "__main__":
     unittest.main()
