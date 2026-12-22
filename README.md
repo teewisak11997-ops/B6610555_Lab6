@@ -13,24 +13,30 @@ ENG29 2121 — FET Bias & Q-Point Analyzer (N-channel DC bias)
 
 ## Repository / Live Demo
 
+- **▶ Live Demo — เปิด Web UI ได้ทันที (GitHub Pages, ไม่ต้องรันเซิร์ฟเวอร์):** https://teewisak11997-ops.github.io/B6610555_Lab6/
 - **GitHub Repository (Lab 6):** https://github.com/teewisak11997-ops/B6610555_Lab6.git
-- **Live Demo (GitHub Pages):** https://teewisak11997-ops.github.io/B6610555_Lab6/
 - **ต่อยอดจาก Lab 5:** https://github.com/teewisak11997-ops/B6610555_Lab5.git
 
-> หากรันบนเครื่อง ให้เปิด `http://127.0.0.1:8000/` (ดูหัวข้อ How to run)
+> คณาจารย์สามารถเปิด **FET Bias & Q-Point Analyzer - Lab 06** ได้โดยตรงที่ https://teewisak11997-ops.github.io/B6610555_Lab6/ จากเบราว์เซอร์โดยไม่ต้องรันโปรแกรมเพิ่มเติม  
+> หากต้องการรันบนเครื่องแทน ให้ใช้ `python web/server.py` แล้วเปิด `http://127.0.0.1:8000/` (ทางเลือกสำรอง ดูหัวข้อ How to Run)
 
 ---
 
 ## วิธีเปิดใช้งานระบบ Web UI (How to Run)
 
-### Option 1: Local Python Server (recommended)
+### Option 1: Live GitHub Pages (แนะนำ — ไม่ต้องติดตั้งหรือรันเซิร์ฟเวอร์)
+
+- เปิดเบราว์เซอร์ไปที่: https://teewisak11997-ops.github.io/B6610555_Lab6/
+- หน้าเว็บคำนวณ EE01–EE09 ฝั่งเบราว์เซอร์ด้วย `browser_solver.js` ทันที
+
+### Option 2: Local Python Server (optional fallback)
 
 1. Clone the repository: `git clone https://github.com/teewisak11997-ops/B6610555_Lab6.git`
 2. Enter the folder: `cd B6610555_Lab6`
 3. Run the server: `python web/server.py`
 4. Open in browser: `http://127.0.0.1:8000/`
 
-### Option 2: Static / Browser Mode (no Python required)
+### Option 3: Static / Browser Mode (no Python required)
 
 - Open `index.html` directly in a web browser (uses `browser_solver.js` to calculate all EE01–EE09 cases client-side).
 
@@ -117,16 +123,19 @@ ENG29 2121 — FET Bias & Q-Point Analyzer (N-channel DC bias)
 
 ## How to run
 
-### 1) Local web (แนะนำ)
+### 1) Live GitHub Pages (แนะนำ — ไม่ต้องรันเซิร์ฟเวอร์)
+เปิดเบราว์เซอร์ที่: https://teewisak11997-ops.github.io/B6610555_Lab6/
+
+### 2) Local web (optional fallback)
 ```bash
 python web/server.py
 ```
 เปิดเบราว์เซอร์ที่: `http://127.0.0.1:8000/`
 
-### 2) Static / GitHub Pages
-เปิด `index.html` โดยตรง หรือผ่าน GitHub Pages (root) — ใช้ `browser_solver.js` คำนวณในเบราว์เซอร์
+### 3) Static / Browser Mode
+เปิด `index.html` โดยตรง — ใช้ `browser_solver.js` คำนวณในเบราว์เซอร์
 
-### 3) Tests
+### 4) Tests
 ```bash
 python -m unittest discover -s tests -v
 node tests/browser_solver.test.js
