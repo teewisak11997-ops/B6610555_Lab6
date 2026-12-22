@@ -7,8 +7,7 @@ ENG29 2121 — FET Bias & Q-Point Analyzer (N-channel DC bias)
 
 ## สมาชิกกลุ่ม / Student IDs
 
-- [ใส่ชื่อ-นามสกุล สมาชิกคนที่ 1] ([ใส่รหัสนักศึกษา])
-- [ใส่ชื่อ-นามสกุล สมาชิกคนที่ 2 ถ้ามี] ([ใส่รหัสนักศึกษา])
+- นายธีรศักดิ์ นุขุนทด (B6610555)
 
 ---
 
@@ -19,6 +18,21 @@ ENG29 2121 — FET Bias & Q-Point Analyzer (N-channel DC bias)
 - **ต่อยอดจาก Lab 5:** https://github.com/teewisak11997-ops/B6610555_Lab5.git
 
 > หากรันบนเครื่อง ให้เปิด `http://127.0.0.1:8000/` (ดูหัวข้อ How to run)
+
+---
+
+## วิธีเปิดใช้งานระบบ Web UI (How to Run)
+
+### Option 1: Local Python Server (recommended)
+
+1. Clone the repository: `git clone https://github.com/teewisak11997-ops/B6610555_Lab6.git`
+2. Enter the folder: `cd B6610555_Lab6`
+3. Run the server: `python web/server.py`
+4. Open in browser: `http://127.0.0.1:8000/`
+
+### Option 2: Static / Browser Mode (no Python required)
+
+- Open `index.html` directly in a web browser (uses `browser_solver.js` to calculate all EE01–EE09 cases client-side).
 
 ---
 
